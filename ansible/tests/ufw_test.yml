@@ -1,0 +1,34 @@
+---
+- name: Assert ufw is installed
+  ansible.builtin.assert:
+    that:
+      - "'ufw' in ansible_facts['packages']"
+
+- name: Assert ufw is enabled
+  ansible.builtin.assert:
+    that:
+      - service_facts["ansible_facts"]["services"]["ufw.service"]["status"] == "enabled"
+      # No running assert as ufw.service is a oneshot unit (active "exited")
+
+- name: Get ufw status
+  ansible.builtin.command: >
+    ufw status verbose
+  register: ufw_status
+  changed_when: false
+
+- name: Assert ufw is active with the expected default policy
+  ansible.builtin.assert:
+    that:
+      - item in ufw_status.stdout
+  loop:
+    - "Status: active"
+    - "Default: deny (incoming), allow (outgoing)"
+
+- name: Assert allowed incoming traffic
+  vars:
+    # Collapse ufw's column padding to single spaces.
+    ufw_rules: "{{ ufw_status.stdout_lines | map('trim') | map('regex_replace', ' +', ' ') | list }}"
+  ansible.builtin.assert:
+    that:
+      - "'Anywhere on tailscale0 ALLOW IN Anywhere' in ufw_rules"
+      - "'Anywhere (v6) on tailscale0 ALLOW IN Anywhere (v6)' in ufw_rules"

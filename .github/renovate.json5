@@ -8,7 +8,12 @@
     "abandonments:recommended",
   ],
 
-  enabledManagers: ["github-actions", "pre-commit"],
+  enabledManagers: ["github-actions", "pep621", "pre-commit"],
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ["* 0-5 1 * *"], // First day of the month before 6am.
+    minimumReleaseAge: null, // Handled by uv in pyproject.toml.
+  },
   "pre-commit": {
     enabled: true,
   },
@@ -52,6 +57,23 @@
       matchPackageNames: ["daniel-mizsak/workflows"],
       minimumReleaseAge: null,
       schedule: ["* 0-5 * * *"], // Daily before 6am.
+    },
+    // Pin dependencies declared in PEP 735 dependency groups.
+    {
+      matchManagers: ["pep621"],
+      matchDepTypes: ["dependency-groups"],
+      rangeStrategy: "pin",
+    },
+    // Group pep621 dependencies in a single PR.
+    {
+      groupName: "Dependencies for pep621",
+      matchManagers: ["pep621"],
+    },
+    // Keep the Python version managed manually.
+    {
+      matchManagers: ["pep621"],
+      matchDepTypes: ["requires-python"],
+      enabled: false,
     },
     // Group pre-commit dependencies in a single PR.
     {

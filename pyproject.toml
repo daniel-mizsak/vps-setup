@@ -1,0 +1,23 @@
+# Project Metadata
+[project]
+  name = "vps-setup"
+  version = "0.0.0"
+  description = "Setting up a virtual private server."
+  requires-python = ">=3.15,<3.16"
+  authors = [{ name = "Daniel Mizsak", email = "daniel@mizsak.com" }]
+  dependencies = ["ansible==15.1.0"]
+
+[dependency-groups]
+  dev = [
+    "ansible-lint==26.11.1",
+    "arbitre==3.1.0",
+    "molecule==26.12.0",
+    "molecule-plugins[docker]==26.11.0",
+    "prek==0.6.2",
+    "shellcheck-py==0.12.0.1",  # Provides ShellCheck for Arbitre.
+    "yamllint==1.38.0",
+  ]
+
+[tool.uv]
+  package = false
+  exclude-newer = "1 week"
