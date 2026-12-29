@@ -1,0 +1,9 @@
+# Ignore only the sample 1Password reference in the root environment template.
+filter = '''
+attributes.path == ".env.op.example" &&
+finding.rule_id == "generic-password" &&
+trim(finding.line) == 'export HASHED_PASSWORD="op://..."'
+'''
+
+[extend]
+useDefault = true
